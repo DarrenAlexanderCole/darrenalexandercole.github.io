@@ -137,6 +137,16 @@ PROJECTS = [
          note="Free on TestFlight. Install TestFlight from the App Store, then open the link on your iPhone or iPad."),
 ]
 
+SOUNDS = [
+    dict(key="sp-sound-library", name="SP Sound Library", color="#A028FE", kind="Sound library for a game",
+         headline="Sounds for a game, in the making.",
+         blurb="The working playlist of sounds Darren is making for a game: spaces and distances built from layered delays, "
+               "sub bass under high notes, noise and tornado textures, and the Mushroom four-part loops. It grows as the game does.",
+         facts=[("Tracks", "24 so far, about 4 hours 35 minutes"), ("Genre", "Electronic"),
+                ("Status", "Working playlist, updated as new sounds are made"), ("Listen", "Free on SoundCloud")],
+         url="https://soundcloud.com/alexander-857450270/sets/sp-sound-library", playlist="2088285931"),
+]
+
 MISSION_HEAD = "Tools explain practice."
 STRAP = "Sound creates the vision."
 MISSION = ("Darren Alexander Cole shares an ever-growing suite of tools he has created to reflect on years of his practice: "
@@ -215,7 +225,7 @@ def shell(title, desc, root, body, ticker, built, current=None, sub=None, color=
 <a class="skip" href="#main">Skip to content</a>
 <aside class="ticker" aria-label="Latest releases"><div class="wrap"><b>Latest</b>{tick}</div></aside>
 <div class="stripe"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
-<header class="top"><div class="wrap"><nav aria-label="Projects"><a class="home" href="{root}">Darren Alexander Cole</a><span class="pl">{nav}<a href="https://github.com/DarrenAlexanderCole">GitHub</a></span></nav>{subnav}</div></header>
+<header class="top"><div class="wrap"><nav aria-label="Projects"><a class="home" href="{root}">Darren Alexander Cole</a><span class="pl">{nav}<a href="{root}sound/sp-sound-library/"{" aria-current=page" if current == "sp-sound-library" else ""}>Sound</a><a href="https://github.com/DarrenAlexanderCole">GitHub</a></span></nav>{subnav}</div></header>
 <main id="main"><div class="wrap">{body}</div></main>
 <footer><div class="wrap"><p>© {built.year} Darren Alexander Cole. FM-STEP is GPL-3.0 and DSS1 is AGPL-3.0. Independent projects, not affiliated with or endorsed by Akai Professional, inMusic, Pioneer DJ, Serato or Apple. MPC and MPC Sample are trademarks of inMusic Brands.</p>
 <nav aria-label="Footer"><a href="{root}">Home</a>{foot}<a href="https://github.com/DarrenAlexanderCole">GitHub</a></nav>
@@ -247,6 +257,9 @@ def home(updates, ticker, built):
         cards += (f'<a class="card" href="projects/{p["key"]}/" style="--c:{p["color"]}"><div class="shot {p["key"]}"><img src="img/{p["img"]}" alt="" loading="lazy"></div>'
                   f'<div class="cb"><div class="kind"><i></i>{esc(p["kind"])}</div><h3>{esc(p["name"])}</h3><p>{esc(p["headline"])}</p>'
                   f'<div class="st">{esc(p["status"])}<br>Updated {fmt(updates[p["key"]][0]["date"])}</div></div></a>')
+    sd = SOUNDS[0]
+    sound = (f'<section class="block split" id="sound" style="--c:{sd["color"]}"><div><p class="eyebrow">02 · Sound</p><h2>{esc(sd["name"])}</h2>'
+             f'<p class="small">{esc(sd["blurb"])}</p><a class="more" href="sound/{sd["key"]}/">More about it →</a></div>{player(sd, 300)}</section>')
     credits = "".join(f'<li><time>{y}</time><div><a href="{u}"><b>{esc(t)}</b></a> {esc(d)}</div></li>' for y, t, d, u in CREDITS)
     profiles = "".join(f'<a href="{u}">{esc(t)} ↗</a>' for t, u in PROFILES)
     body = f"""
@@ -256,9 +269,10 @@ def home(updates, ticker, built):
 <div class="btns">{btn("The projects", "#projects", True, True)}{btn("Latest updates", "#updates")}{btn("About", "#about")}</div></div>
 {figure(PROJECTS[0], "", "Now")}</section>
 <section id="projects"><p class="eyebrow">01 · Projects</p><div class="cards">{cards}</div></section>
-<section class="block split" id="updates"><div><p class="eyebrow">02 · What changed</p><h2>Latest updates</h2><p class="small">From DSS1, FM-STEP and CineSlice, newest first, straight from their changelogs. No GitHub account needed.</p></div>
+{sound}
+<section class="block split" id="updates"><div><p class="eyebrow">03 · What changed</p><h2>Latest updates</h2><p class="small">From DSS1, FM-STEP and CineSlice, newest first, straight from their changelogs. No GitHub account needed.</p></div>
 <ol class="log">{feed}</ol></section>
-<section class="block" id="about"><p class="eyebrow">03 · About</p><h2>Darren Alexander Cole</h2><div class="profiles">{profiles}</div></section>"""
+<section class="block" id="about"><p class="eyebrow">04 · About</p><h2>Darren Alexander Cole</h2><div class="profiles">{profiles}</div></section>"""
     return shell("Darren Alexander Cole · artist, researcher, developer",
                  "DSS1, FM-STEP and CineSlice: free tools from filmmaker Darren Alexander Cole, and what changed in each, without digging through GitHub.", "", body, ticker, built)
 
@@ -290,6 +304,22 @@ def overview(p, items, ticker, built):
 <ol class="log">{update_rows(items, p["color"], 6)}</ol></section>
 <section class="block" style="--c:{p["color"]}"><p class="eyebrow">Get {esc(p["name"])}</p><div class="btns" style="margin-top:0">{more}</div></section>"""
     return shell(f"{p['name']} · {p['headline']}", p["blurb"], root, body, ticker, built, p["key"], "overview", p["color"])
+
+
+def player(sd, height=450):
+    src = ("https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/playlists/" + sd["playlist"]
+           + "&color=%23" + sd["color"][1:] + "&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&visual=false")
+    return f'<iframe class="sc" title="{esc(sd["name"])} on SoundCloud" height="{height}" scrolling="no" frameborder="no" allow="autoplay" loading="lazy" src="{src}"></iframe>'
+
+
+def sound_page(sd, ticker, built):
+    root = "../../"
+    facts = "".join(f"<dt>{esc(k)}</dt><dd>{esc(v)}</dd>" for k, v in sd["facts"])
+    body = f"""
+<section class="hero" style="--c:{sd["color"]}"><div><p class="eyebrow c">{esc(sd["name"])} · {esc(sd["kind"])}</p><h1>{esc(sd["headline"])}</h1>
+<p class="lede">{esc(sd["blurb"])}</p><dl class="facts">{facts}</dl><div class="btns">{btn("Listen on SoundCloud", sd["url"], True, True)}</div></div>
+<figure class="fig player">{player(sd)}<figcaption><span><b>Listen</b> &nbsp;{esc(sd["name"])}</span><span>SoundCloud</span></figcaption></figure></section>"""
+    return shell(f"{sd['name']} · {sd['headline']}", sd["blurb"], root, body, ticker, built, sd["key"], None, sd["color"])
 
 
 def changelog(p, items, ticker, built):
@@ -335,6 +365,8 @@ def main():
     for p in PROJECTS:
         w(os.path.join(a.out, "projects", p["key"], "index.html"), overview(p, updates[p["key"]], ticker, built))
         w(os.path.join(a.out, "projects", p["key"], "changelog", "index.html"), changelog(p, updates[p["key"]], ticker, built))
+    for sd in SOUNDS:
+        w(os.path.join(a.out, "sound", sd["key"], "index.html"), sound_page(sd, ticker, built))
     open(os.path.join(a.out, ".nojekyll"), "w").close()
     print("built", a.out, {k: len(v) for k, v in updates.items()})
 
