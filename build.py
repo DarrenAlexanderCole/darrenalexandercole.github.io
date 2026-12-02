@@ -137,6 +137,8 @@ PROJECTS = [
          note="Free on TestFlight. Install TestFlight from the App Store, then open the link on your iPhone or iPad."),
 ]
 
+# Sound pages: off for now. Set SHOW_SOUND = True to bring the SP Sound Library page and home section back.
+SHOW_SOUND = False
 SOUNDS = [
     dict(key="sp-sound-library", name="SP Sound Library", color="#A028FE", kind="Sound library for a game",
          headline="Sounds for a game, in the making.",
@@ -212,6 +214,7 @@ def shell(title, desc, root, body, ticker, built, current=None, sub=None, color=
         cur = lambda w: " aria-current=page" if sub == w else ""
         subnav = (f'<div class="sub" style="--c:{color}"><a href="{root}projects/{current}/"{cur("overview")}>Overview</a>'
                   f'<a href="{root}projects/{current}/changelog/"{cur("changelog")}>Changelog</a></div>')
+    sound_nav = (f'<a href="{root}sound/sp-sound-library/"{" aria-current=page" if current == "sp-sound-library" else ""}>Sound</a>' if SHOW_SOUND else "")
     tick = "".join(f'<a href="{root}projects/{p["key"]}/changelog/">{esc(p["name"])}<em>{esc(lab)}</em></a>' for p, lab in ticker)
     foot = "".join(f'<a href="{root}projects/{p["key"]}/changelog/">{esc(p["name"])} changelog</a>' for p in PROJECTS)
     css = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "site.css"), encoding="utf-8").read()
@@ -225,7 +228,7 @@ def shell(title, desc, root, body, ticker, built, current=None, sub=None, color=
 <a class="skip" href="#main">Skip to content</a>
 <aside class="ticker" aria-label="Latest releases"><div class="wrap"><b>Latest</b>{tick}</div></aside>
 <div class="stripe"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
-<header class="top"><div class="wrap"><nav aria-label="Projects"><a class="home" href="{root}">Darren Alexander Cole</a><span class="pl">{nav}<a href="{root}sound/sp-sound-library/"{" aria-current=page" if current == "sp-sound-library" else ""}>Sound</a><a href="https://github.com/DarrenAlexanderCole">GitHub</a></span></nav>{subnav}</div></header>
+<header class="top"><div class="wrap"><nav aria-label="Projects"><a class="home" href="{root}">Darren Alexander Cole</a><span class="pl">{nav}{sound_nav}<a href="https://github.com/DarrenAlexanderCole">GitHub</a></span></nav>{subnav}</div></header>
 <main id="main"><div class="wrap">{body}</div></main>
 <footer><div class="wrap"><p>© {built.year} Darren Alexander Cole. FM-STEP is GPL-3.0 and DSS1 is AGPL-3.0. Independent projects, not affiliated with or endorsed by Akai Professional, inMusic, Pioneer DJ, Serato or Apple. MPC and MPC Sample are trademarks of inMusic Brands.</p>
 <nav aria-label="Footer"><a href="{root}">Home</a>{foot}<a href="https://github.com/DarrenAlexanderCole">GitHub</a></nav>
@@ -258,7 +261,7 @@ def home(updates, ticker, built):
                   f'<div class="cb"><div class="kind"><i></i>{esc(p["kind"])}</div><h3>{esc(p["name"])}</h3><p>{esc(p["headline"])}</p>'
                   f'<div class="st">{esc(p["status"])}<br>Updated {fmt(updates[p["key"]][0]["date"])}</div></div></a>')
     sd = SOUNDS[0]
-    sound = (f'<section class="block split" id="sound" style="--c:{sd["color"]}"><div><p class="eyebrow">02 · Sound</p><h2>{esc(sd["name"])}</h2>'
+    sound = "" if not SHOW_SOUND else (f'<section class="block split" id="sound" style="--c:{sd["color"]}"><div><p class="eyebrow">02 · Sound</p><h2>{esc(sd["name"])}</h2>'
              f'<p class="small">{esc(sd["blurb"])}</p><a class="more" href="sound/{sd["key"]}/">More about it →</a></div>{player(sd, 300)}</section>')
     credits = "".join(f'<li><time>{y}</time><div><a href="{u}"><b>{esc(t)}</b></a> {esc(d)}</div></li>' for y, t, d, u in CREDITS)
     profiles = "".join(f'<a href="{u}">{esc(t)} ↗</a>' for t, u in PROFILES)
@@ -270,9 +273,9 @@ def home(updates, ticker, built):
 {figure(PROJECTS[0], "", "Now")}</section>
 <section id="projects"><p class="eyebrow">01 · Projects</p><div class="cards">{cards}</div></section>
 {sound}
-<section class="block split" id="updates"><div><p class="eyebrow">03 · What changed</p><h2>Latest updates</h2><p class="small">From DSS1, FM-STEP and CineSlice, newest first, straight from their changelogs. No GitHub account needed.</p></div>
+<section class="block split" id="updates"><div><p class="eyebrow">02 · What changed</p><h2>Latest updates</h2><p class="small">From DSS1, FM-STEP and CineSlice, newest first, straight from their changelogs. No GitHub account needed.</p></div>
 <ol class="log">{feed}</ol></section>
-<section class="block" id="about"><p class="eyebrow">04 · About</p><h2>Darren Alexander Cole</h2><div class="profiles">{profiles}</div></section>"""
+<section class="block" id="about"><p class="eyebrow">03 · About</p><h2>Darren Alexander Cole</h2><div class="profiles">{profiles}</div></section>"""
     return shell("Darren Alexander Cole · artist, researcher, developer",
                  "DSS1, FM-STEP and CineSlice: free tools from filmmaker Darren Alexander Cole, and what changed in each, without digging through GitHub.", "", body, ticker, built)
 
@@ -365,7 +368,7 @@ def main():
     for p in PROJECTS:
         w(os.path.join(a.out, "projects", p["key"], "index.html"), overview(p, updates[p["key"]], ticker, built))
         w(os.path.join(a.out, "projects", p["key"], "changelog", "index.html"), changelog(p, updates[p["key"]], ticker, built))
-    for sd in SOUNDS:
+    for sd in SOUNDS if SHOW_SOUND else []:
         w(os.path.join(a.out, "sound", sd["key"], "index.html"), sound_page(sd, ticker, built))
     open(os.path.join(a.out, ".nojekyll"), "w").close()
     print("built", a.out, {k: len(v) for k, v in updates.items()})
