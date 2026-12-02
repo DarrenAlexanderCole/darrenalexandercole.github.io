@@ -76,3 +76,4 @@ footer nav a { text-decoration:none } footer p { margin:0 } footer .built { grid
 @media (max-width:700px) { .gallery { flex-direction:column } .gallery figure:last-child { max-width:300px } }
 iframe.sc { width:100%; display:block; border:0; background:#fff }
 figure.player { align-self:start }
+figure.fig.portrait { max-width:440px; justify-self:end; width:100% } figure.fig.portrait .shot { aspect-ratio:4/5 } @media (max-width:900px) { figure.fig.portrait { justify-self:start } }

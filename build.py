@@ -270,7 +270,7 @@ def home(updates, ticker, built):
 <p class="strap">{esc(STRAP)}</p>
 <p class="lede">{esc(MISSION)}</p><p class="lede">{esc(MISSION2)}</p>
 <div class="btns">{btn("The projects", "#projects", True, True)}{btn("Latest updates", "#updates")}{btn("About", "#about")}</div></div>
-{figure(PROJECTS[0], "", "Now")}</section>
+<figure class="fig portrait"><div class="shot"><img src="img/darren.jpg" alt="Darren Alexander Cole"></div><figcaption><span><b>Darren Alexander Cole</b></span><span>Artist · Researcher · Developer</span></figcaption></figure></section>
 <section id="projects"><p class="eyebrow">01 · Projects</p><div class="cards">{cards}</div></section>
 {sound}
 <section class="block split" id="updates"><div><p class="eyebrow">02 · What changed</p><h2>Latest updates</h2><p class="small">From DSS1, FM-STEP and CineSlice, newest first, straight from their changelogs. No GitHub account needed.</p></div>
