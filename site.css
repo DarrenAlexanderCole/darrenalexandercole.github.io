@@ -32,7 +32,7 @@ dl.facts dd { color:var(--ink2) }
 figure.fig { margin:0; border:1.5px solid var(--ink); background:var(--card); padding:14px }
 figure.fig .shot { aspect-ratio:4/3; background:#16150F; display:grid; place-items:center; overflow:hidden }
 .shot img { width:100%; height:100%; object-fit:cover; display:block } .shot.fm-step img { image-rendering:pixelated }
-.shot.cineslice { background:#1B1C18 } .shot.cineslice img { width:40%; height:auto; border-radius:22%; box-shadow:0 10px 30px rgba(0,0,0,.5) }
+figure.fig .shot.cineslice { aspect-ratio:auto } .card .shot.cineslice img { object-position:72% 50% }
 figcaption { display:flex; justify-content:space-between; gap:14px; padding-top:12px; font:500 11.5px/1.3 var(--mono); letter-spacing:.06em; text-transform:uppercase; color:var(--ink2) }
 figcaption b { color:var(--ink); font-weight:500 }
 .feats { display:grid; grid-template-columns:repeat(4,1fr); border-top:1.5px solid var(--ink) }
@@ -68,3 +68,9 @@ footer nav a { text-decoration:none } footer p { margin:0 } footer .built { grid
 .profiles { display:flex; flex-wrap:wrap; gap:8px 16px; margin-top:16px; font:500 12px/1.4 var(--mono); letter-spacing:.06em; text-transform:uppercase } .profiles a { text-decoration:none } .profiles a:hover { color:#FE2814 }
 .strap { font:600 clamp(22px,2.4vw,28px)/1.2 Inter,sans-serif; letter-spacing:-.015em; color:var(--c); margin:18px 0 0 } .lede + .lede { margin-top:14px }
 .biotext + .biotext { margin-top:-12px }
+
+.gallery { display:flex; gap:18px; align-items:flex-start }
+.gallery figure { margin:0; border:1.5px solid var(--ink); background:var(--card); padding:12px; flex:4.4 1 0 }
+.gallery figure:last-child { flex:1 1 0 } .gallery img { width:100%; display:block }
+.gallery figcaption { justify-content:flex-start; text-transform:none; letter-spacing:0; font:500 12.5px/1.4 var(--mono) }
+@media (max-width:700px) { .gallery { flex-direction:column } .gallery figure:last-child { max-width:300px } }

@@ -129,7 +129,9 @@ PROJECTS = [
                    ("Ride the levels", "Shape the volume through the edit, by hand."),
                    ("Ready to post", "Release a 9:16, 4:5 or 16:9 video for Instagram."),
                    ("Nothing lost", "Footage is never modified, and every edit can be undone.")],
-         status="Public beta · iPhone and iPad · free", img="cineslice.png", fig="iPhone · TestFlight",
+         status="Public beta · iPhone and iPad · free", img="cineslice-lightbox.jpg", fig="LIGHTBOX · iPhone · TestFlight",
+         gallery=[("cineslice-lightbox-2.jpg", "LIGHTBOX: two video lanes and a song, with the fade drawn on the audio"),
+                  ("cineslice-arrange.jpg", "ARRANGE: the 9:16 viewer and the clips in order")],
          links=[("Join the beta", "https://testflight.apple.com/join/8gvcsFk2"),
                 ("Source", "https://github.com/DarrenAlexanderCole/CineSlice")],
          note="Free on TestFlight. Install TestFlight from the App Store, then open the link on your iPhone or iPad."),
@@ -275,10 +277,15 @@ def overview(p, items, ticker, built):
         btns += btn(*p["feedback"])
     feats = "".join(f'<div><span class="n">{i + 1:02d}</span><h3>{esc(h)}</h3><p>{esc(t)}</p></div>' for i, (h, t) in enumerate(p["features"]))
     more = "".join(btn(t, u, i == 0) for i, (t, u) in enumerate(p["links"]))
+    gallery = ""
+    if p.get("gallery"):
+        gallery = ('<section class="block" style="--c:' + p["color"] + '"><p class="eyebrow">Screens</p><div class="gallery">'
+                   + "".join(f'<figure><img src="{root}img/{f}" alt="{esc(c)}" loading="lazy"><figcaption>{esc(c)}</figcaption></figure>' for f, c in p["gallery"])
+                   + '</div></section>')
     body = f"""
 <section class="hero" style="--c:{p["color"]}"><div><p class="eyebrow c">{esc(p["name"])} · {esc(p["kind"])}</p><h1>{esc(p["headline"])}</h1>
 <p class="lede">{esc(p["blurb"])}</p><dl class="facts">{facts}</dl><div class="btns">{btns}</div>{note}{credit}</div>{figure(p, root)}</section>
-<section class="feats" style="--c:{p["color"]}">{feats}</section>
+<section class="feats" style="--c:{p["color"]}">{feats}</section>{gallery}
 <section class="block split" style="--c:{p["color"]}"><div><p class="eyebrow">Recent changes</p><h2>What's new</h2><a class="more" href="changelog/">Full changelog →</a></div>
 <ol class="log">{update_rows(items, p["color"], 6)}</ol></section>
 <section class="block" style="--c:{p["color"]}"><p class="eyebrow">Get {esc(p["name"])}</p><div class="btns" style="margin-top:0">{more}</div></section>"""
