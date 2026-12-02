@@ -12,7 +12,7 @@ x = 64
 for name, f, c in [("DSS1","img/dss1.jpg",(230,168,0)),("FM-STEP","img/fmstep.png",(254,40,20)),("CineSlice","img/cineslice-lightbox.jpg",(0,120,254))]:
     t = Image.open(f).convert("RGB")
     if name == "CineSlice":
-        t = t.resize((int(200*t.width/t.height), 200)); x0 = int(t.width*0.72) - 170; t = t.crop((x0, 0, x0+340, 200))
+        t = t.resize((int(200*t.width/t.height), 200)); x0 = min(int(t.width*0.72) - 170, t.width - 340); t = t.crop((x0, 0, x0+340, 200))
     else:
         t = t.resize((340, int(340*t.height/t.width))).crop((0,0,340,200))
     im.paste(t, (x, 380)); d.rectangle([x, 580, x+340, 585], fill=c)
