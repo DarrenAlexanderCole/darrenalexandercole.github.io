@@ -159,11 +159,9 @@ CREDITS = [
     ("2021", "Revolutionary Spaces Artist Fellow", "Exhibited at the Old South Meeting House in Boston and in SOURCE at MassArt x SoWa.", "https://sowa.massart.edu/artist/darren-alexander-cole/"),
     ("", "Music and brands", "Work with Rick Ross and John Legend, and commercial projects for Bombay Sapphire and MIT.", "https://urbanoproject.org/darren-cole"),
 ]
-PROFILES = [("IMDb", "https://www.imdb.com/name/nm6598601/"),
+PROFILES = [("GitHub", "https://github.com/DarrenAlexanderCole"),
             ("WPI", "https://www.wpi.edu/student-experience/community/voices/darren-cole"),
-            ("MassArt x SoWa", "https://sowa.massart.edu/artist/darren-alexander-cole/"),
-            ("URBANO", "https://urbanoproject.org/darren-cole"),
-            ("GitHub", "https://github.com/DarrenAlexanderCole")]
+            ("FM-STEP press page", "https://darrenalexandercole.github.io/fm-step/press/")]
 
 
 def fmt(d):
