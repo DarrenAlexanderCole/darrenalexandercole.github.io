@@ -352,6 +352,14 @@ def main():
     }
     for k in updates:
         updates[k].sort(key=lambda it: it["date"], reverse=True)
+    # FM-STEP's card shows its newest release tag (vX.Y.Z), so a new release needs no edit here.
+    rel = sorted((t for t, _ in git_tags(a.fmstep) if re.fullmatch(r"v\d+\.\d+\.\d+", t)),
+                 key=lambda t: tuple(int(x) for x in t[1:].split(".")))
+    if rel:
+        for p in PROJECTS:
+            if p["key"] == "fm-step":
+                p["status"] = p["status"].replace("v0.10.1", rel[-1])
+                p["facts"] = [(k, v.replace("v0.10.1", rel[-1])) for k, v in p["facts"]]
     os.makedirs(os.path.join(a.out, "img"), exist_ok=True)
     here = os.path.dirname(os.path.abspath(__file__))
     for f in os.listdir(os.path.join(here, "img")):
