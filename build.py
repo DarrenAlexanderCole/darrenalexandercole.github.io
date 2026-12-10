@@ -3,6 +3,9 @@
 
     python3 build.py --fmstep ../fm-step --dss1 ../dss1 --cineslice ../cineslice --out site
 
+FM-STEP's `next` branch (--fmstep-next, origin/next by default, read from the same clone): its versions not
+released yet get their own "Coming next" block.
+
 The updates come straight from the projects' own repos, so nobody has to open GitHub to follow them:
 FM-STEP from its CHANGELOG.md, DSS1 from its release tags and commits, CineSlice from its commits
 (TestFlight builds marked). The GitHub Actions workflow runs this every day and on every push."""
@@ -55,6 +58,31 @@ def fmstep_updates(repo):
             if not title:
                 continue
         items.append(dict(date=date, label=f"v{ver}", text=tidy(title or "Update", 160), big=ver.count(".") == 1 or ver.endswith(".0") or ver == "0.10.1"))
+    return items
+
+
+def fmstep_next(repo, ref="origin/next"):
+    """The `next` branch's versions, not released yet: '## 0.15.2 — on the test card 2026-12-10 (the `next` line)'
+    or '## 0.15.3 — not released yet (the `next` line)'. Each one's text is the bold heads of its bullets.
+    Read from the fm-step clone itself (the workflow fetches every branch), so the workflow needs no change."""
+    r = subprocess.run(["git", "-C", repo, "show", f"{ref}:CHANGELOG.md"], capture_output=True, text=True)
+    if r.returncode != 0:
+        return []
+    items, cur = [], None
+    for line in r.stdout.splitlines():
+        m = re.match(r"^## (\d+\.\d+\.\d+)\s+—\s+(.*)$", line.strip())
+        if m:
+            cur = None
+            if "`next` line" in m.group(2):
+                d = re.search(r"(\d{4})-(\d{2})-(\d{2})", m.group(2))
+                cur = dict(date=dt.date(*map(int, d.groups())) if d else None, label=f"v{m.group(1)}", heads=[], big=m.group(1).endswith(".0"))
+                items.append(cur)
+            continue
+        b = re.match(r"^- \*\*(.+?)\*\*", line)
+        if cur is not None and b:
+            cur["heads"].append(re.sub(r"[`*]", "", b.group(1)).strip(" .:"))
+    for it in items:
+        it["text"] = tidy(" · ".join(it.pop("heads")) or "Update", 200)
     return items
 
 
@@ -191,7 +219,8 @@ def update_rows(items, color, limit=None, show_project=None):
     for it in items[:limit] if limit else items:
         proj = f'<a class="pj" style="--c:{show_project[1]}" href="{show_project[2]}">{esc(show_project[0])}</a>' if show_project else ""
         lab = f"<b>{esc(it['label'])}</b> " if it["label"] else ""
-        rows.append(f'<li class="{"big" if it["big"] else ""}" style="--c:{color}"><time datetime="{it["date"].isoformat()}">{fmt(it["date"])}</time>'
+        when = f'<time datetime="{it["date"].isoformat()}">{fmt(it["date"])}</time>' if it["date"] else "<time>In testing</time>"
+        rows.append(f'<li class="{"big" if it["big"] else ""}" style="--c:{color}">{when}'
                     f'<div>{proj}{lab}{esc(it["text"])}</div></li>')
     return "\n".join(rows)
 
@@ -280,6 +309,23 @@ def home(updates, ticker, built):
                  "DSS1, FM-STEP and CineSlice: free tools from filmmaker Darren Alexander Cole, and what changed in each, without digging through GitHub.", "", body, ticker, built)
 
 
+NEXT_HEAD = "Coming next: the new line"
+NEXT_TEXT = ("Not released yet. A new line of FM-STEP is being built and played on the MPC Sample now: all eight instruments "
+             "redone after real hardware, the MPC's four cores put to work, oversampled analog circuits, and one shared room "
+             "for every track. The download above is still {rel}; these come in a later release.")
+
+
+def next_section(p, limit=None):
+    """FM-STEP's `next` line, not released yet: its own block, so it never reads as the current version."""
+    items = p.get("next") or []
+    if not items:
+        return ""
+    rel = re.search(r"v\d+\.\d+\.\d+", p["status"])
+    return (f'<section class="block split" style="--c:{p["color"]}"><div><p class="eyebrow">In testing · not released</p>'
+            f'<h2>{esc(NEXT_HEAD)}</h2><p class="small">{esc(NEXT_TEXT.format(rel=rel.group(0) if rel else "the last release"))}</p></div>'
+            f'<ol class="log">{update_rows(items, p["color"], limit)}</ol></section>')
+
+
 def overview(p, items, ticker, built):
     root = "../../"
     facts = "".join(f"<dt>{esc(k)}</dt><dd>{esc(v)}</dd>" for k, v in p["facts"])
@@ -302,7 +348,7 @@ def overview(p, items, ticker, built):
     body = f"""
 <section class="hero" style="--c:{p["color"]}"><div><p class="eyebrow c">{esc(p["name"])} · {esc(p["kind"])}</p><h1>{esc(p["headline"])}</h1>
 <p class="lede">{esc(p["blurb"])}</p><dl class="facts">{facts}</dl><div class="btns">{btns}</div>{note}{credit}</div>{figure(p, root)}</section>
-<section class="feats" style="--c:{p["color"]}">{feats}</section>{gallery}
+<section class="feats" style="--c:{p["color"]}">{feats}</section>{gallery}{next_section(p, 8)}
 <section class="block split" style="--c:{p["color"]}"><div><p class="eyebrow">Recent changes</p><h2>What's new</h2><a class="more" href="changelog/">Full changelog →</a></div>
 <ol class="log">{update_rows(items, p["color"], 6)}</ol></section>
 <section class="block" style="--c:{p["color"]}"><p class="eyebrow">Get {esc(p["name"])}</p><div class="btns" style="margin-top:0">{more}</div></section>"""
@@ -336,13 +382,13 @@ def changelog(p, items, ticker, built):
 <section class="hero one" style="--c:{p["color"]}"><div><p class="eyebrow c">{esc(p["name"])} · Changelog</p><h1>What changed in {esc(p["name"])}.</h1>
 <p class="lede">Every update, newest first, taken straight from the project's own {src}. Currently {esc(p["status"])}.</p>
 <div class="btns">{"".join(btn(t, u, i == 0) for i, (t, u) in enumerate(p["links"][:2]))}</div></div></section>
-<section style="--c:{p["color"]}">{log}</section>"""
+{next_section(p)}<section style="--c:{p["color"]}">{log}</section>"""
     return shell(f"{p['name']} changelog", f"Every {p['name']} update, newest first.", root, body, ticker, built, p["key"], "changelog", p["color"])
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--fmstep", required=True); ap.add_argument("--dss1", required=True)
+    ap.add_argument("--fmstep", required=True); ap.add_argument("--fmstep-next", default="origin/next"); ap.add_argument("--dss1", required=True)
     ap.add_argument("--cineslice", required=True); ap.add_argument("--out", default="site"); ap.add_argument("--explicit-index", action="store_true")
     a = ap.parse_args()
     updates = {
@@ -360,6 +406,9 @@ def main():
             if p["key"] == "fm-step":
                 p["status"] = p["status"].replace("v0.10.1", rel[-1])
                 p["facts"] = [(k, v.replace("v0.10.1", rel[-1])) for k, v in p["facts"]]
+    for p in PROJECTS:  # FM-STEP's `next` branch: what is being tested, shown apart from the releases
+        if p["key"] == "fm-step":
+            p["next"] = fmstep_next(a.fmstep, a.fmstep_next)
     os.makedirs(os.path.join(a.out, "img"), exist_ok=True)
     here = os.path.dirname(os.path.abspath(__file__))
     for f in os.listdir(os.path.join(here, "img")):
@@ -379,7 +428,7 @@ def main():
     for sd in SOUNDS if SHOW_SOUND else []:
         w(os.path.join(a.out, "sound", sd["key"], "index.html"), sound_page(sd, ticker, built))
     open(os.path.join(a.out, ".nojekyll"), "w").close()
-    print("built", a.out, {k: len(v) for k, v in updates.items()})
+    print("built", a.out, {k: len(v) for k, v in updates.items()}, "fm-step next:", len(PROJECTS[1].get("next") or []))
 
 
 if __name__ == "__main__":
